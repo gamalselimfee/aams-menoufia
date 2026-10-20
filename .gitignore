@@ -1,0 +1,14 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+backend/AAMS.Api/App_Data/
+backend/AAMS.Api/logs/
+appsettings.Production.json
+# Node
+node_modules/
+frontend/dist/
+# OS
+.DS_Store
+Thumbs.db

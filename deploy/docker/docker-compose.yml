@@ -1,0 +1,31 @@
+# تشغيل سريع للتجربة: SQL Server + المنظومة
+# من جذر المشروع:  docker compose -f deploy/docker/docker-compose.yml up -d --build
+# ثم تهيئة قاعدة البيانات (مرة واحدة) – انظر README
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Aams#Dev2026!"
+      MSSQL_COLLATION: "Arabic_100_CI_AS"
+    ports: ["1433:1433"]
+    volumes:
+      - aams-sql:/var/opt/mssql
+      - ../../database:/scripts:ro
+
+  app:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    depends_on: [db]
+    environment:
+      ConnectionStrings__Default: "Server=db;Database=AAMS;User Id=sa;Password=Aams#Dev2026!;TrustServerCertificate=True"
+      Jwt__Key: "docker-demo-key-change-me-0123456789-abcdefgh"
+      ASPNETCORE_ENVIRONMENT: "Production"
+    ports: ["8080:8080"]
+    volumes:
+      - aams-uploads:/app/App_Data/uploads
+
+volumes:
+  aams-sql:
+  aams-uploads:
