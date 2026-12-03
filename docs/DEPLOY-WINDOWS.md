@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | IIS | خادم الويب + **WebSocket Protocol** (للإشعارات الفورية) + أدوات الإدارة |
 | 2 | ‎.NET 8 | ‎.NET 8 SDK (لبناء الواجهة البرمجية على الجهاز) + **ASP.NET Core 8 Hosting Bundle** |
-| 3 | SQL Server | **SQL Server 2022 Express** باسم `SQLEXPRESS` بمصادقة Windows (يُتخطّى إن كان مثبتًا) |
+| 3 | SQL Server | **SQL Server Express** (رابط Microsoft يثبّت حاليًا إصدار 2025) باسم `SQLEXPRESS` بمصادقة Windows (يُتخطّى إن كان مثبتًا) |
 | 4 | البناء | فك الكود من `aams-source.zip` (أو تنزيله من GitHub) ثم `dotnet publish` إلى `C:\inetpub\aams` |
 | 5 | قاعدة البيانات | `01_schema.sql` ثم `02_seed_reference.sql`، و`03_demo_data.sql` اختياريًا |
 | 6 | IIS | Application Pool باسم `AAMS` (No Managed Code) وموقع `AAMS` على المنفذين 80 و443 بشهادة ذاتية التوقيع (أو شهادتك) |
@@ -67,7 +67,7 @@
 ## ملاحظات
 
 - **الشهادة الذاتية التوقيع** موثوقة على الجهاز نفسه فقط. لأجهزة المستخدمين: استورد `C:\AAMS\config\aams-selfsigned.cer` في "Trusted Root Certification Authorities"، أو الأفضل ربط شهادة حقيقية للدومين بالمعامل `-CertThumbprint`.
-- **SQL Server Express** لا يحتوي على SQL Agent، لذلك يتولى Windows Task Scheduler النسخ الاحتياطي بدل مهام `04_security_and_backup.sql`. حدود Express: 10 جيجابايت لكل قاعدة بيانات، وهي كافية للمرحلة الأولى. للإنتاج الموسّع استخدم SQL Server Standard مع `-SqlInstance`.
+- **SQL Server Express** لا يحتوي على SQL Agent، لذلك يتولى Windows Task Scheduler النسخ الاحتياطي بدل مهام `04_security_and_backup.sql`. حدود Express: 10 جيجابايت لكل قاعدة بيانات في إصدار 2022، و50 جيجابايت في إصدار 2025، وهي كافية للمرحلة الأولى. للإنتاج الموسّع استخدم SQL Server Standard مع `-SqlInstance`.
 - لا يُستخدم حساب SQL باسم وكلمة مرور: التطبيق يتصل بهوية Application Pool عبر Windows Authentication، فلا توجد كلمة مرور قاعدة بيانات تحتاج للحماية.
 - عند الفشل يطبع المثبّت رقم الخطوة ومسار السجل. أصلح السبب وأعد التشغيل.
 - لمشكلات تشغيل الموقع: `C:\inetpub\aams\logs` و Event Viewer ← Windows Logs ← Application (المصدر: IIS AspNetCore Module V2).

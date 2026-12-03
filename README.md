@@ -174,7 +174,7 @@ scripts\run.cmd localhost
 
 ### ⚡ التثبيت الآلي بخطوة واحدة (موصى به)
 
-على جهاز Windows نظيف، ضع `deploy\windows\install-aams.ps1` و`install-aams.cmd` في `C:\AAMS` واضغط مرتين على `install-aams.cmd`. يثبّت IIS و‎.NET 8 وSQL Server 2022 Express، وينشئ قاعدة البيانات والموقع وشهادة HTTPS والنسخ الاحتياطي اليومي، ثم يتحقق من عمل المنظومة. التفاصيل والخيارات في [`docs/DEPLOY-WINDOWS.md`](docs/DEPLOY-WINDOWS.md).
+على جهاز Windows نظيف، ضع `deploy\windows\install-aams.ps1` و`install-aams.cmd` في `C:\AAMS` واضغط مرتين على `install-aams.cmd`. يثبّت IIS و‎.NET 8 وSQL Server Express، وينشئ قاعدة البيانات والموقع وشهادة HTTPS والنسخ الاحتياطي اليومي، ثم يتحقق من عمل المنظومة. التفاصيل والخيارات في [`docs/DEPLOY-WINDOWS.md`](docs/DEPLOY-WINDOWS.md).
 
 ### الطريقة اليدوية
 

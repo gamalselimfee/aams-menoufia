@@ -7,7 +7,7 @@
   Installs and configures everything AAMS needs, then deploys it on IIS:
     1. IIS + WebSocket Protocol + management console
     2. .NET 8 SDK (to build the API on this machine) and the ASP.NET Core 8 Hosting Bundle
-    3. SQL Server 2022 Express (instance SQLEXPRESS, Windows authentication)
+    3. SQL Server Express (instance SQLEXPRESS, Windows authentication; Microsoft's link currently serves 2025)
     4. Builds the API from source (the React front end is already built into wwwroot)
     5. Creates the AAMS database (01_schema + 02_seed_reference, optional 03_demo_data)
     6. IIS application pool "AAMS" (No Managed Code) + site on HTTP 80 / HTTPS 443
@@ -63,7 +63,7 @@ $DotnetExe = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
 $Urls = @{
     DotnetSdk     = 'https://aka.ms/dotnet/8.0/dotnet-sdk-win-x64.exe'
     HostingBundle = 'https://aka.ms/dotnet/8.0/dotnet-hosting-win.exe'
-    SqlExpress    = 'https://go.microsoft.com/fwlink/p/?linkid=2216019'   # SQL2022-SSEI-Expr.exe
+    SqlExpress    = 'https://go.microsoft.com/fwlink/p/?linkid=2216019'   # Microsoft's current SQL Server Express bootstrapper (2025 as of Dec 2026)
 }
 
 # ---------------------------------------------------------------- helpers
@@ -212,11 +212,11 @@ $svcName = if ($instanceName -eq 'MSSQLSERVER') { 'MSSQLSERVER' } else { 'MSSQL$
 $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
 if (-not $svc) {
     if ($instanceName -ne 'SQLEXPRESS') { throw "SQL instance $SqlInstance not found. Install it first or use the default -SqlInstance .\SQLEXPRESS" }
-    $ssei = Get-File $Urls.SqlExpress 'SQL2022-SSEI-Expr.exe'
+    $ssei = Get-File $Urls.SqlExpress 'SQL-SSEI-Expr.exe'
     $media = Join-Path $Downloads 'sqlmedia'
     $expr = Get-ChildItem $media -Filter 'SQLEXPR*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $expr) {
-        Invoke-Installer $ssei "/ACTION=Download /MEDIAPATH=`"$media`" /MEDIATYPE=Core /QUIET /ENU" 'SQL Server 2022 Express media download'
+        Invoke-Installer $ssei "/ACTION=Download /MEDIAPATH=`"$media`" /MEDIATYPE=Core /QUIET /ENU" 'SQL Server Express media download'
         $expr = Get-ChildItem $media -Filter 'SQLEXPR*.exe' -Recurse | Select-Object -First 1
         if (-not $expr) { throw "SQL Express media not found in $media" }
     }
@@ -225,10 +225,11 @@ if (-not $svc) {
         Invoke-Installer $expr.FullName "/q /x:`"$setupDir`"" 'SQL Server media extract'
     }
     $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    # /SECURITYMODE is omitted on purpose: setup only accepts SQL (mixed mode); leaving it out means Windows authentication only
     $sqlArgs = "/Q /ACTION=Install /IACCEPTSQLSERVERLICENSETERMS /ENU /UPDATEENABLED=0 /FEATURES=SQLEngine " +
-            "/INSTANCENAME=SQLEXPRESS /INSTANCEID=SQLEXPRESS /SECURITYMODE=Windows " +
+            "/INSTANCENAME=SQLEXPRESS /INSTANCEID=SQLEXPRESS " +
             "/SQLSYSADMINACCOUNTS=`"BUILTIN\Administrators`" `"$me`" /TCPENABLED=0 /NPENABLED=0"
-    Invoke-Installer (Join-Path $setupDir 'setup.exe') $sqlArgs 'SQL Server 2022 Express'
+    Invoke-Installer (Join-Path $setupDir 'setup.exe') $sqlArgs 'SQL Server Express'
     $svc = Get-Service -Name $svcName
 }
 if ($svc.Status -ne 'Running') { Start-Service $svcName; $svc.WaitForStatus('Running', '00:01:00') }
