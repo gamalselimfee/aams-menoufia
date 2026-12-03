@@ -172,6 +172,12 @@ scripts\run.cmd localhost
 
 ## 7. النشر على سيرفر الجامعة (IIS)
 
+### ⚡ التثبيت الآلي بخطوة واحدة (موصى به)
+
+على جهاز Windows نظيف، ضع `deploy\windows\install-aams.ps1` و`install-aams.cmd` في `C:\AAMS` واضغط مرتين على `install-aams.cmd`. يثبّت IIS و‎.NET 8 وSQL Server 2022 Express، وينشئ قاعدة البيانات والموقع وشهادة HTTPS والنسخ الاحتياطي اليومي، ثم يتحقق من عمل المنظومة. التفاصيل والخيارات في [`docs/DEPLOY-WINDOWS.md`](docs/DEPLOY-WINDOWS.md).
+
+### الطريقة اليدوية
+
 الخطوات المختصرة (التفاصيل في [`docs/OVERVIEW.md`](docs/OVERVIEW.md)):
 
 1. **على السيرفر:** ثبّت [ASP.NET Core 8 Hosting Bundle](https://dotnet.microsoft.com/download/dotnet/8.0)، وفعّل ميزة **WebSocket Protocol** في IIS من *Server Manager ← Add Roles and Features*.
