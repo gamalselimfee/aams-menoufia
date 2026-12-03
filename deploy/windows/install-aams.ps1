@@ -413,13 +413,14 @@ Get-ChildItem '$BackupDir' -Filter 'AAMS_FULL_*.bak' | Where-Object { `$_.LastWr
 Step 'Start site and check health'
 Start-WebAppPool $PoolName -ErrorAction SilentlyContinue
 Start-Website $SiteName -ErrorAction SilentlyContinue
-[Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+# curl.exe (built into Windows Server 2019+/Windows 10+) uses Schannel directly; PowerShell 5.1's web client
+# can fail the handshake against a fresh HTTP.sys binding even when browsers and TLS 1.2/1.3 clients succeed.
 $health = $null
 for ($i = 1; $i -le 10 -and -not $health; $i++) {
-    try { $health = Invoke-RestMethod -Uri "https://localhost:$HttpsPort/api/health" -UseBasicParsing -TimeoutSec 30 }
-    catch { Info "waiting for the app to start ($i/10) ..."; Start-Sleep -Seconds 5 }
+    $raw = & curl.exe -sk --max-time 30 "https://localhost:$HttpsPort/api/health"
+    if ($LASTEXITCODE -eq 0 -and $raw) { try { $health = $raw | ConvertFrom-Json } catch { } }
+    if (-not $health) { Info "waiting for the app to start ($i/10) ..."; Start-Sleep -Seconds 5 }
 }
-[Net.ServicePointManager]::ServerCertificateValidationCallback = $null
 if ($health -and $health.db -eq 'ok') {
     Ok "API healthy, database: $($health.db), version $($health.version)"
 } elseif ($health) {
